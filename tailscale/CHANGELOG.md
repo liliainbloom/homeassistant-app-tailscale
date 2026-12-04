@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.29.10
+
+- Update Tailscale from `1.104.7` to `1.106.4` with pinned SHA-256 checksums
+  for the official Linux stable archives.
+- Include upstream hybrid post-quantum handshakes between compatible peers,
+  Linux throughput improvements, and startup status fixes.
+- Refresh the unavailable Alpine `nginx` package pin from `1.30.6-r0` to
+  `1.30.8-r1`.
+
 ## 0.29.9
 
 - Update Tailscale from `1.104.5` to `1.104.7` with pinned SHA-256 checksums.

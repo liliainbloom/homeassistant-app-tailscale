@@ -13,11 +13,11 @@ tailnet. The app supports `aarch64` and `amd64` Home Assistant systems.
 
 ## What is in this fork?
 
-Release `0.29.9` keeps the upstream `v0.28.1` lineage, incorporates the useful
-changes from the upstream `main` branch, and packages Tailscale `1.104.7` from
+Release `0.29.10` keeps the upstream `v0.28.1` lineage, incorporates the useful
+changes from the upstream `main` branch, and packages Tailscale `1.106.4` from
 the official stable archives with pinned SHA-256 verification. The upstream
 baseline and pull-request audit were completed on 2026-08-09; the Tailscale
-binaries were refreshed on 2026-11-13.
+binaries were refreshed on 2026-12-04.
 
 The open upstream pull requests were reviewed individually. Compatible fixes
 were integrated, interacting changes were reconciled, and unfinished or unsafe

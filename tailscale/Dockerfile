@@ -7,7 +7,7 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 # Setup base
 ARG BUILD_ARCH=amd64
-ARG TAILSCALE_VERSION="v1.104.7"
+ARG TAILSCALE_VERSION="v1.106.4"
 RUN \
     apk add --no-cache \
         bind-tools=9.20.30-r0 \
@@ -16,7 +16,7 @@ RUN \
         ipcalc=1.0.3-r1 \
         iproute2=7.0.0-r0 \
         iptables=1.8.13-r0 \
-        nginx=1.30.6-r0 \
+        nginx=1.30.8-r1 \
         coreutils=9.11-r0 \
         networkmanager=1.52.2-r0 \
     \
@@ -29,10 +29,10 @@ RUN \
     && case "${BUILD_ARCH}" in \
         amd64) \
             ARCH="amd64"; \
-            TAILSCALE_SHA256="e56693ff74a64f2591b7e819c280635a100aae1ddfb0ef058fcd052b7cd8d16c" ;; \
+            TAILSCALE_SHA256="b2ed0c7b6109669d690ceef57e9112a0fc24f45c5cafacdc2ae999a91d1050f1" ;; \
         aarch64) \
             ARCH="arm64"; \
-            TAILSCALE_SHA256="d6bed2720310b328b861f943d7b4016c5358a9bad60575eb51e8143b79068484" ;; \
+            TAILSCALE_SHA256="60f9338104b1fef6cb1a9bfc2343ada46af245f31ec725851df267b8fa4d987d" ;; \
         *) echo "Unsupported architecture: ${BUILD_ARCH}" >&2; exit 1 ;; \
     esac \
     && curl -fsSL \
