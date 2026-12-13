@@ -150,6 +150,8 @@ if bashio::var.true "${userspace_networking}"; then
     rm /etc/s6-overlay/user-bundles.d/user/contents.d/magicdns-proxies-reconfigurator
     rm /etc/s6-overlay/user-bundles.d/user/contents.d/magicdns-ingress-proxy
     rm /etc/s6-overlay/s6-rc.d/tailscaled/dependencies.d/magicdns-egress-proxy
+    # Sharing still waits for post-tailscaled, but userspace has no DNS proxies.
+    rm /etc/s6-overlay/s6-rc.d/share-homeassistant/dependencies.d/magicdns-proxies-configurator
 elif bashio::config.false "accept_dns"; then
     # Disable MagicDNS egress and ingress proxy reconfigurator when userspace_networking is disabled but accept_dns is also disabled
     rm /etc/s6-overlay/user-bundles.d/user/contents.d/magicdns-proxies-reconfigurator

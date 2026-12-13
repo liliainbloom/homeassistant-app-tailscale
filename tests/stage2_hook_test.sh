@@ -35,6 +35,31 @@ assert_absent() {
   [[ ! -e "${CASE_DIR}$1" ]] || fail "expected $1 to be disabled"
 }
 
+assert_sharing_order() {
+  local mode="$1"
+  local dependencies
+  local directory="${SERVICES}/share-homeassistant/dependencies.d"
+
+  assert_present "${BUNDLE}/share-homeassistant"
+  assert_present "${directory}/post-tailscaled"
+  if [[ "${mode}" == kernel ]]; then
+    assert_present "${directory}/magicdns-proxies-configurator"
+  else
+    assert_absent "${directory}/magicdns-proxies-configurator"
+  fi
+
+  # In the app image, check transitive dependencies in the compiled graph too.
+  if [[ -d "${CASE_DIR}/compiled" ]]; then
+    dependencies=$(s6-rc-db -c "${CASE_DIR}/compiled" all-dependencies share-homeassistant)
+    grep -Fxq post-tailscaled <<<"${dependencies}" || fail 'sharing must wait for Tailscale'
+    if [[ "${mode}" == kernel ]]; then
+      grep -Fxq magicdns-proxies-configurator <<<"${dependencies}" || fail 'sharing can race DNS setup'
+    elif grep -q magicdns <<<"${dependencies}"; then
+      fail 'sharing would activate MagicDNS services in userspace mode'
+    fi
+  fi
+}
+
 run_case() {
   local name="$1"
   local overrides="$2"
@@ -86,11 +111,12 @@ assert_absent "${BUNDLE}/mss-clamping"
 assert_absent "${SERVICES}/tailscaled/dependencies.d/magicdns-egress-proxy"
 assert_absent "${SERVICES}/post-tailscaled/dependencies.d/protect-subnets"
 assert_present "${SERVICES}/post-tailscaled/dependencies.d/local-network"
-assert_present "${BUNDLE}/share-homeassistant"
+assert_sharing_order userspace
 assert_present "${BUNDLE}/taildrop"
 printf 'ok - userspace mode prunes only kernel-network services\n'
 
-run_case accept_dns_disabled '{"accept_dns":false,"accept_routes":true}'
+run_case accept_dns_disabled '{"accept_dns":false,"accept_routes":true,"share_homeassistant":"serve"}'
+assert_sharing_order kernel
 assert_absent "${BUNDLE}/magicdns-proxies-reconfigurator"
 assert_present "${BUNDLE}/magicdns-ingress-proxy"
 assert_present "${SERVICES}/tailscaled/dependencies.d/magicdns-egress-proxy"
@@ -100,11 +126,12 @@ printf 'ok - disabling DNS acceptance keeps the ingress proxy\n'
 run_case enabled_features '{"accept_routes":true,"advertise_routes":["local_subnets"],"taildrop":true,"share_homeassistant":"funnel"}'
 assert_present "${SERVICES}/post-tailscaled/dependencies.d/protect-subnets"
 assert_present "${SERVICES}/post-tailscaled/dependencies.d/local-network"
-assert_present "${BUNDLE}/share-homeassistant"
+assert_sharing_order kernel
 assert_present "${BUNDLE}/taildrop"
 printf 'ok - enabled routing, sharing, and Taildrop remain enabled\n'
 
-run_case invalid_dns_loop '{}' 'dns://100.100.100.100'
+run_case invalid_dns_loop '{"share_homeassistant":"serve"}' 'dns://100.100.100.100'
+assert_sharing_order userspace
 assert_absent "${BUNDLE}/magicdns-ingress-proxy"
 assert_absent "${BUNDLE}/magicdns-proxies-reconfigurator"
 assert_absent "${BUNDLE}/forwarding"

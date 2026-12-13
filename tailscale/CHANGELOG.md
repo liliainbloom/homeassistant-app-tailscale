@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.29.11
+
+- Update Tailscale from `1.106.4` to `1.106.5` and pin the SHA-256 checksums
+  for both official Linux archives.
+- Include the upstream fix for Tailnet Lock signature checks on connectors.
+  The new `LastProtocol` field in `tailscale status --json` records the most
+  recent peer connection protocol.
+- Refresh the Alpine nginx pin from `1.30.8-r1` to `1.30.9-r0` so new
+  installations can build from the current package index.
+- Start Serve and Funnel after the initial MagicDNS proxy restart to avoid
+  interrupting DNS lookups during HTTPS certificate checks.
+
 ## 0.29.10
 
 - Update Tailscale from `1.104.7` to `1.106.4` with pinned SHA-256 checksums
