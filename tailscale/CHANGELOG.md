@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.29.12
+
+- Update Tailscale from `1.106.5` to `1.106.6` and pin the SHA-256 checksums
+  for both official Linux archives.
+- Include the upstream fix for a spurious MagicSock error on IPv4-only
+  networks.
+
 ## 0.29.11
 
 - Update Tailscale from `1.106.4` to `1.106.5` and pin the SHA-256 checksums
